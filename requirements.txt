@@ -1,0 +1,13 @@
+# requirements.txt
+--pre
+
+# Web UI
+streamlit==1.33.0
+python-dotenv==1.0.1
+
+# Azure auth
+azure-identity>=1.16.0,<2.0.0
+
+# Agent Framework (preview), split
+agent-framework-core==1.0.0rc5
+agent-framework-azure-ai==1.0.0rc5

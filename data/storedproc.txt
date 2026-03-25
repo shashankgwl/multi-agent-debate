@@ -1,0 +1,38 @@
+CREATE PROCEDURE [dbo].[usp_GetBatchNotificationStats]
+    @RunId NVARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        ABH.BatchId,
+        ABH.BatchName,
+        ABH.TotalAmount AS TotalAmt,
+        ABH.OffsetAmount AS ReversalAmt,
+        ABH.TotalAmount - ISNULL(ABH.OffsetAmount, 0) AS NetAmt,
+
+        COUNT(
+            CASE
+                WHEN TH.StatusCode = 1005
+                THEN TH.RecordId
+            END
+        ) AS ProcessedCount,
+
+        COUNT(TL.LineId) AS ReversedCount,
+        COUNT(DISTINCT TH.RecordId) AS TotalLinkedCount
+
+    FROM dbo.BatchHeader ABH
+    LEFT JOIN dbo.TxnHeader TH
+        ON TH.BatchId = ABH.BatchId
+    LEFT JOIN dbo.TxnLine TL
+        ON TL.RecordId = TH.RecordId
+       AND TL.LineType = 1000
+       AND TL.Amount < 0
+    WHERE ABH.RunKey LIKE 'RunId-' + @RunId + '%'
+    GROUP BY
+        ABH.BatchId,
+        ABH.BatchName,
+        ABH.TotalAmount,
+        ABH.OffsetAmount;
+END
+GO
